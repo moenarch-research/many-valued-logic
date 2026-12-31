@@ -47,6 +47,15 @@ example : ConsequenceRelation.equivClosureOperator.symm
     (strongKleene.consequence ℕ).closure = strongKleene.consequence ℕ :=
   ConsequenceRelation.equivClosureOperator.symm_apply_apply _
 
+/-- Between consequence relations and closure operators, in both directions: where only premises
+follow, the operator changes nothing, and from the operator of a matrix one gets its tautologies. -/
+example (Γ : Set ℕ) (φ : Formula ℕ) : (leastConsequence ℕ).closure Γ = Γ ∧
+    (ConsequenceRelation.ofClosureOperator (ClosureOperator.id (Set ℕ))).Entails Γ =
+      (leastConsequence ℕ).Entails Γ ∧
+    ((ConsequenceRelation.ofClosureOperator (classical.consequence ℕ).closure).Entails ∅ φ ↔
+      classical.Tautology φ) :=
+  ⟨rfl, rfl, classical.entails_empty_iff⟩
+
 /-- Compactness is not vacuous: this premise set is infinite, and one premise is enough. -/
 example : (strongKleene.consequence ℕ).Entails (Set.range .atom) (.atom 3 ⋎ .atom 4) :=
   (strongKleene.consequence ℕ).mono (Set.singleton_subset_iff.mpr ⟨3, rfl⟩)
@@ -62,6 +71,26 @@ example : let C : ConsequenceRelation (Formula Bool) :=
       ¬ C.Entails (Formula.subst (fun _ : Bool => .atom false) '' ∅)
         ((Formula.atom true).subst fun _ => .atom false) := by
   simp [Formula.subst]
+
+/-! ### Formulas -/
+
+/-- The atoms of a formula. Each connective is passed, and an atom counts once. -/
+example : ((.atom 0 ⇒ ∼(.atom 1)) ⋎ (.atom 2 ⋏ .atom 0) : Formula ℕ).atoms = {0, 1, 2} ∧
+    (.atom 4 ⇒ .atom 4 : Formula ℕ).atoms = {4} := by
+  constructor <;> ext n <;> simp [Formula.atoms]; tauto
+
+/-- Substitution replaces the atoms by the atoms of what is put in. -/
+example (φ : Formula ℕ) (σ : ℕ → Formula ℕ) :
+    (φ.subst σ).atoms = ⋃ a ∈ φ.atoms, (σ a).atoms := by
+  induction φ with
+  | atom a => simp [Formula.subst, Formula.atoms]
+  | neg _ ih => exact ih
+  | conj _ _ ih₁ ih₂ | disj _ _ ih₁ ih₂ | imp _ _ ih₁ ih₂ =>
+    simp only [Formula.subst, Formula.atoms, ih₁, ih₂, Set.biUnion_union]
+
+/-- Repeated antecedents, with three copies, one and none. -/
+example (φ ψ : Formula ℕ) : Formula.impPow 3 φ ψ = (φ ⇒ φ ⇒ φ ⇒ ψ) ∧
+    Formula.impPow 1 φ ψ = (φ ⇒ ψ) ∧ Formula.impPow 0 φ ψ = ψ := ⟨rfl, rfl, rfl⟩
 
 /-! ### Values and orders -/
 
@@ -97,6 +126,59 @@ example : ∀ x y : Fin 5, ((lukasiewicz 4).neg x : ℕ) = 4 - x ∧
 example : ((lukasiewiczRatHom (n := 4) (by decide)).toFun 3 : ℚ) = 3 / 4 := by
   simp [lukasiewiczRatHom]
 
+/-- Rational degrees: `¬(1/4)`, two implications, and excluded middle at `1/3`. -/
+example : let d : (x : ℚ) → 0 ≤ x → x ≤ 1 → Set.Icc (0 : ℚ) 1 := fun x h₀ h₁ => ⟨x, h₀, h₁⟩
+    let q := d (1 / 4) (by norm_num) (by norm_num)
+    let r := d (3 / 4) (by norm_num) (by norm_num)
+    let s := d (1 / 3) (by norm_num) (by norm_num)
+    lukasiewiczRat.neg q = r ∧ (lukasiewiczRat.imp r q : ℚ) = 1 / 2 ∧
+    lukasiewiczRat.imp q r ∈ lukasiewiczRat.designated ∧
+    (lukasiewiczRat.disj s (lukasiewiczRat.neg s) : ℚ) = 2 / 3 ∧
+    r ∉ lukasiewiczRat.designated := by
+  intro d q r s
+  refine ⟨Subtype.ext ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [lukasiewiczRat, d, q, r, s, Set.mem_ofPred_eq] <;> norm_num
+
+/-! ### Comparisons -/
+
+/-- The classical values keep their names in the three-valued logics, and are the first and the last
+value in Łukasiewicz logic with two values. The undefined value is not reached. -/
+example : classicalStrongKleene.toFun = ofBool ∧ classicalWeakKleene.toFun = ofBool ∧
+    classicalLukasiewiczThree.toFun = ofBool ∧
+    (∀ x : Three, (∃ b, classicalWeakKleene.toFun b = x) ↔ x ≠ u) ∧
+    lukasiewiczOneHom.toFun false = 0 ∧ lukasiewiczOneHom.toFun true = 1 ∧
+    Function.Bijective lukasiewiczOneHom.toFun := by
+  refine ⟨funext ?_, funext ?_, funext ?_, ?_⟩ <;> decide
+
+/-- So on classical valuations each of the logics computes the classical value. -/
+example (φ : Formula ℕ) (v : ℕ → Bool) :
+    strongKleene.eval (fun a => ofBool (v a)) φ = ofBool (classical.eval v φ) ∧
+    weakKleene.eval (fun a => ofBool (v a)) φ = ofBool (classical.eval v φ) ∧
+    lukasiewiczThree.eval (fun a => ofBool (v a)) φ = ofBool (classical.eval v φ) ∧
+    ((lukasiewicz 1).eval (fun a => if v a then 1 else 0) φ = 1 ↔ classical.eval v φ = true) := by
+  refine ⟨(classicalStrongKleene.map_eval v φ).symm, (classicalWeakKleene.map_eval v φ).symm,
+    (classicalLukasiewiczThree.map_eval v φ).symm, ?_⟩
+  exact (iff_of_eq (congrArg (· = 1) (lukasiewiczOneHom.map_eval v φ))).symm.trans
+    (by cases classical.eval v φ <;> decide)
+
+/-- There is no strict homomorphism in the other direction: `¬u = u`, and no classical value is its
+own negation. -/
+example : IsEmpty (StrictHom strongKleene classical) ∧ IsEmpty (StrictHom weakKleene classical) :=
+  have key : ∀ b : Bool, b ≠ !b := by decide
+  ⟨⟨fun h => key _ (h.map_neg u)⟩, ⟨fun h => key _ (h.map_neg u)⟩⟩
+
+/-- The degrees 0, 1/2 and 1 are 0, 2 and 4 quarters. -/
+example : (List.finRange 3).map (lukasiewiczMulHom 2 2 (by decide)).toFun = [0, 2, 4] := by decide
+
+/-- A multiple stands for the same rational degree. -/
+example (x : Fin 4) : (lukasiewiczRatHom (n := 3 * 5) (by decide)).toFun
+    ((lukasiewiczMulHom 3 5 (by decide)).toFun x) =
+      (lukasiewiczRatHom (n := 3) (by decide)).toFun x := by
+  ext
+  simp only [lukasiewiczRatHom, lukasiewiczMulHom]
+  push_cast
+  ring
+
 /-- One truth value makes everything a tautology. This is why the theorems ask for `0 < n`. -/
 example (φ : Formula ℕ) : (lukasiewicz 0).Tautology φ :=
   fun _ => Subsingleton.elim (α := Fin 1) _ _
@@ -130,5 +212,29 @@ example (φ : Formula ℕ) (h : Intuitionistic ∅ φ) : (heyting (Set ℕ)).Tau
 /-- The Gödel operations are those of the Heyting algebra on a chain. -/
 example : godelChain (Fin 4) =
     @heyting (Fin 4) (LinearOrder.toBiheytingAlgebra (Fin 4)).toHeytingAlgebra := rfl
+
+/-- Intuitionistic derivability is finitary, because a derivation uses finitely many premises. -/
+example : (Intuitionistic.consequence ℕ).Finitary := by
+  intro Γ φ (h : Intuitionistic Γ φ)
+  induction h with
+  | @premise φ hφ =>
+    exact ⟨{φ}, Set.singleton_subset_iff.mpr hφ, Set.finite_singleton φ, .premise rfl⟩
+  | ax hφ => exact ⟨∅, Set.empty_subset _, Set.finite_empty, .ax hφ⟩
+  | mp _ _ ih₁ ih₂ =>
+    obtain ⟨Γ₁, h₁, hf₁, hd₁⟩ := ih₁
+    obtain ⟨Γ₂, h₂, hf₂, hd₂⟩ := ih₂
+    exact ⟨Γ₁ ∪ Γ₂, Set.union_subset h₁ h₂, hf₁.union hf₂, Intuitionistic.mp
+      ((Intuitionistic.consequence ℕ).mono Set.subset_union_left hd₁)
+      ((Intuitionistic.consequence ℕ).mono Set.subset_union_right hd₂)⟩
+
+/-- What follows from `p` and `p ⇒ q`: `q`, and not another atom. -/
+example : let Γ : Set (Formula ℕ) := {.atom 0, .atom 0 ⇒ .atom 1}
+    .atom 1 ∈ (Intuitionistic.consequence ℕ).closure Γ ∧
+    .atom 2 ∉ (Intuitionistic.consequence ℕ).closure Γ := by
+  refine ⟨Intuitionistic.mp (.premise (.inr rfl)) (.premise (.inl rfl)), fun h => ?_⟩
+  have h : Intuitionistic _ (.atom 2 : Formula ℕ) := h
+  have := h.entails_heyting Prop (fun n => n ≠ 2) (by
+    rintro _ (rfl | rfl) <;> simp [heyting, LogicalMatrix.eval])
+  simp [heyting, LogicalMatrix.eval] at this
 
 end ManyValuedLogicTest

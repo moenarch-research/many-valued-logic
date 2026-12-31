@@ -72,18 +72,22 @@ section Values
 
 variable (v : Atom → Fin (n + 1)) (φ ψ : Formula Atom)
 
+/-- The value of a negation is `n` minus the value of the formula. -/
 theorem lukasiewicz_val_neg :
     ((lukasiewicz n).eval v (∼φ) : ℕ) = n - (lukasiewicz n).eval v φ := by
   simp only [LogicalMatrix.eval, lukasiewicz, Fin.val_rev]; omega
 
+/-- The value of a conjunction is the minimum. -/
 theorem lukasiewicz_val_conj : ((lukasiewicz n).eval v (φ ⋏ ψ) : ℕ) =
     min ((lukasiewicz n).eval v φ : ℕ) ((lukasiewicz n).eval v ψ) :=
   Fin.val_min _ _
 
+/-- The value of a disjunction is the maximum. -/
 theorem lukasiewicz_val_disj : ((lukasiewicz n).eval v (φ ⋎ ψ) : ℕ) =
     max ((lukasiewicz n).eval v φ : ℕ) ((lukasiewicz n).eval v ψ) :=
   Fin.val_max _ _
 
+/-- The value of an implication `x ⇒ y` is `n - x + y`, but at most `n`. -/
 theorem lukasiewicz_val_imp : ((lukasiewicz n).eval v (φ ⇒ ψ) : ℕ) =
     min n (n - (lukasiewicz n).eval v φ + (lukasiewicz n).eval v ψ) := rfl
 
@@ -165,6 +169,8 @@ theorem Formula.impPow_succ (k : ℕ) (φ ψ : Formula Atom) :
 
 open Formula
 
+/-- The value of an implication with `k` copies of the antecedent is `k * (n - x) + y`, but at most
+`n`. -/
 theorem lukasiewicz_val_impPow (v : Atom → Fin (n + 1)) (φ ψ : Formula Atom) (k : ℕ) :
     ((lukasiewicz n).eval v (impPow k φ ψ) : ℕ) =
       min n (k * (n - (lukasiewicz n).eval v φ) + (lukasiewicz n).eval v ψ) := by
@@ -229,6 +235,7 @@ def lukasiewiczOneHom : LogicalMatrix.StrictHom .classical (lukasiewicz 1) where
   map_imp := by decide
   mem_designated := by decide
 
+/-- Łukasiewicz logic with two values is classical logic. -/
 theorem lukasiewicz_one_entails_iff {Γ : Set (Formula Atom)} {φ : Formula Atom} :
     (lukasiewicz 1).Entails Γ φ ↔ LogicalMatrix.classical.Entails Γ φ :=
   (lukasiewiczOneHom.entails_iff (by decide)).symm
@@ -245,6 +252,7 @@ def lukasiewiczThreeHom : LogicalMatrix.StrictHom lukasiewiczThree (lukasiewicz 
   map_imp := by decide
   mem_designated := by decide
 
+/-- Łukasiewicz logic with the values `0`, `1`, `2` is his three-valued logic. -/
 theorem lukasiewicz_two_entails_iff {Γ : Set (Formula Atom)} {φ : Formula Atom} :
     (lukasiewicz 2).Entails Γ φ ↔ lukasiewiczThree.Entails Γ φ :=
   (lukasiewiczThreeHom.entails_iff (by decide)).symm
@@ -273,6 +281,7 @@ theorem lukasiewicz_entails_of_dvd {m : ℕ} (hn : 0 < n) (hd : m ∣ n) {Γ : S
   obtain ⟨k, rfl⟩ := hd
   exact (lukasiewiczMulHom m k (Nat.pos_of_mul_pos_left hn)).entails h
 
+/-- If `m` divides `n`, then the tautologies for `n` are tautologies for `m`. -/
 theorem lukasiewicz_tautology_of_dvd {m : ℕ} (hn : 0 < n) (hd : m ∣ n) {φ : Formula Atom}
     (h : (lukasiewicz n).Tautology φ) : (lukasiewicz m).Tautology φ :=
   (LogicalMatrix.entails_empty_iff _).mp

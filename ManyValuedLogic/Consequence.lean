@@ -62,6 +62,7 @@ def closure : ClosureOperator (Set Form) :=
   .mk' (fun Γ => {φ | C.Entails Γ φ}) (fun _ _ h _ hφ => C.mono h hφ) (fun _ _ => C.refl)
     fun _ _ hφ => C.cut (fun _ hψ => hψ) hφ
 
+/-- The closure of `Γ` consists of the formulas that follow from `Γ`. -/
 @[simp]
 theorem mem_closure : φ ∈ C.closure Γ ↔ C.Entails Γ φ := Iff.rfl
 

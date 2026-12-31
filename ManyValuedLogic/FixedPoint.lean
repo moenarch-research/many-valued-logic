@@ -111,6 +111,7 @@ theorem exists_isLeast_fixedPoint_jump : ∃ v, IsLeast (Function.fixedPoints (S
 /-- The least fixed point of the jump. -/
 noncomputable def leastFixedPoint : Name → Three := (S.exists_isLeast_fixedPoint_jump w).choose
 
+/-- `leastFixedPoint` is a fixed point of the jump, and it lies below every other one. -/
 theorem isLeast_leastFixedPoint :
     IsLeast (Function.fixedPoints (S.jump w)) (S.leastFixedPoint w) :=
   (S.exists_isLeast_fixedPoint_jump w).choose_spec

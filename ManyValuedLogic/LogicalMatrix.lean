@@ -83,6 +83,7 @@ def atoms : Formula Atom → Set Atom
   | φ ⋎ ψ => φ.atoms ∪ ψ.atoms
   | φ ⇒ ψ => φ.atoms ∪ ψ.atoms
 
+/-- A formula has finitely many atoms. -/
 theorem finite_atoms (φ : Formula Atom) : φ.atoms.Finite := by
   induction φ with
   | atom a => exact Set.finite_singleton a
@@ -127,6 +128,7 @@ def Tautology (M : LogicalMatrix V) (φ : Formula Atom) : Prop :=
 
 variable (M : LogicalMatrix V)
 
+/-- What follows from no premises is what is a tautology. -/
 theorem entails_empty_iff {φ : Formula Atom} : M.Entails ∅ φ ↔ M.Tautology φ :=
   ⟨fun h v => h v (by simp), fun h v _ => h v⟩
 
@@ -235,6 +237,7 @@ namespace StrictHom
 variable {M N} (h : StrictHom M N)
 include h
 
+/-- A strict homomorphism commutes with the evaluation of formulas. -/
 theorem map_eval (v : Atom → V) (φ : Formula Atom) :
     h.toFun (M.eval v φ) = N.eval (fun a => h.toFun (v a)) φ := by
   induction φ <;> simp_all [eval, h.map_neg, h.map_conj, h.map_disj, h.map_imp]
@@ -247,6 +250,8 @@ theorem entails {Γ : Set (Formula Atom)} {φ : Formula Atom} (hN : N.Entails Γ
   rw [← h.map_eval, h.mem_designated]
   exact hv ψ hψ
 
+/-- If there is a strict homomorphism from `M` to `N`, then the tautologies of `N` are tautologies
+of `M`. -/
 theorem tautology {φ : Formula Atom} (hN : N.Tautology φ) : M.Tautology φ :=
   M.entails_empty_iff.mp (h.entails (N.entails_empty_iff.mpr hN))
 
