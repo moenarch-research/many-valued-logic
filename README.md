@@ -4,6 +4,8 @@
 
 Many-valued propositional logic by logical matrices, in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/many-valued-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/many-valued-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -44,6 +46,15 @@ The language is propositional and has the fixed connectives negation, conjunctio
 Intuitionistic logic is the only logic here with a proof calculus, and only its soundness is proved. There are no axiomatisations of the Kleene and Łukasiewicz logics with completeness proofs. Łukasiewicz logic with real truth values is not covered. The library has the rational ones.
 
 Kripke’s construction is done for named sentences without quantifiers. The least fixed point is obtained by Zorn’s lemma and not as the limit of the ordinal stages.
+
+## Related work
+
+* [formal-papers](https://github.com/google-deepmind/formal-papers), a large collection of formalised papers, has a calculus for Łukasiewicz logic with values in the interval from 0 to 1, with a completeness theorem and a decision procedure, and a complete natural deduction system for weak Kleene logic. This library has no calculi for these logics. It compares the finite Łukasiewicz logics with each other.
+* [linglib](https://github.com/linglib-community/linglib), a library for linguistics, treats three truth values in depth: the strong, middle and weak Kleene tables, monotonicity in the order of information, supervaluations, quantifiers, and the logics K₃ and LP, also mixed with each other. It has no matrices with more truth values.
+* [MV-Logics-and-Finitesatz](https://github.com/Danelnov/MV-Logics-and-Finitesatz) defines logical matrices over arbitrary signatures and translates consequence in finite matrices into a question about polynomials.
+* [cslib-frontier](https://github.com/cslib-community/cslib-frontier) has a logic with any number of indeterminate truth values. It proves that it is decidable and, if the indeterminate values are infinitely many, has no finite matrix.
+* [lukasiewicz-many-valued-logic-lean](https://github.com/alexeyev/lukasiewicz-many-valued-logic-lean) and [MV-Algebras](https://github.com/MassimoMarruso/MV-Algebras) are about MV-algebras, the algebras of Łukasiewicz logic. This library has no MV-algebras.
+* [Foundation](https://github.com/FormalizedFormalLogic/Foundation) and [CSLib](https://github.com/leanprover/cslib) prove that intuitionistic logic is complete for Heyting algebras. Here only soundness is proved, and it is used for Gödel’s theorems on finite matrices.
 
 ## Checks
 
