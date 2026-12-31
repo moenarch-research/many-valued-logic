@@ -62,6 +62,7 @@ instance : PartialOrder Three where
   le_trans := by rintro x y z (rfl | rfl) h; exacts [.inl rfl, h]
   le_antisymm := by rintro x y (rfl | rfl) (h | h) <;> simp_all
 
+/-- In the order of information only the undefined value lies below another one. -/
 theorem le_def {x y : Three} : x ≤ y ↔ x = u ∨ x = y := Iff.rfl
 
 instance : DecidableLE Three := fun _ _ => decidable_of_iff _ le_def.symm
@@ -167,10 +168,13 @@ variable {Atom : Type u}
 
 /-! ### No tautologies in Kleene logic -/
 
+/-- If all atoms are undefined, then every formula is undefined in the strong Kleene tables. So K₃
+has no tautologies. -/
 theorem eval_strongKleene_u (φ : Formula Atom) : strongKleene.eval (fun _ => u) φ = u := by
   induction φ <;>
     simp_all [LogicalMatrix.eval, strongKleene, neg, strongConj, strongDisj, strongImp]
 
+/-- If all atoms are undefined, then every formula is undefined in the weak Kleene tables. -/
 theorem eval_weakKleene_u (φ : Formula Atom) : weakKleene.eval (fun _ => u) φ = u := by
   induction φ <;> simp_all [LogicalMatrix.eval, weakKleene, neg, weakConj, weakDisj, weakImp]
 
@@ -223,6 +227,7 @@ theorem weakKleene_disj_intro_fails (hab : a ≠ b) :
     rintro _ rfl; simp [LogicalMatrix.eval, weakKleene])
   simp [LogicalMatrix.eval, weakKleene, hab.symm, weakDisj] at this
 
+/-- In the strong Kleene logic a disjunction follows from its first part. -/
 theorem strongKleene_disj_intro : strongKleene.Entails {φ} (φ ⋎ ψ) := fun v hv => by
   have h := hv φ rfl
   revert h
