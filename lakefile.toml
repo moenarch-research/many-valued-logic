@@ -1,0 +1,26 @@
+name = "ManyValuedLogic"
+version = "0.1.0"
+description = "Logical matrices, Kleene, Łukasiewicz and Heyting-valued propositional logic"
+keywords = ["logic", "many-valued logic", "Kleene logic", "\u0141ukasiewicz logic"]
+homepage = "https://github.com/moenarch-research/many-valued-logic"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["ManyValuedLogic"]
+testDriver = "ManyValuedLogicTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ManyValuedLogic"
+
+[[lean_lib]]
+name = "ManyValuedLogicTest"
+globs = ["ManyValuedLogicTest.+"]
